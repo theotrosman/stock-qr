@@ -752,11 +752,11 @@ create table if not exists conteo_items (
 create unique index if not exists conteos_sorpresa_abierto on conteos_sorpresa ((true)) where cerrado_at is null and not cancelado;  -- de a uno
 
 create or replace function dia_ar(t timestamptz)
-returns date language sql stable set search_path = '' as $$ select (t at time zone zona())::date $$;
+returns date language sql stable set search_path = '' as $$ select (t at time zone public.zona())::date $$;
 create or replace function desde_ar(d date)
-returns timestamptz language sql stable set search_path = '' as $$ select d::timestamp at time zone zona() $$;
+returns timestamptz language sql stable set search_path = '' as $$ select d::timestamp at time zone public.zona() $$;
 create or replace function hora_ar(t timestamptz)
-returns text language sql stable set search_path = '' as $$ select to_char(t at time zone zona(), 'HH24:MI') $$;
+returns text language sql stable set search_path = '' as $$ select to_char(t at time zone public.zona(), 'HH24:MI') $$;
 create or replace function cosas(n bigint, unidad text)
 returns text language sql immutable set search_path = '' as $$
   select n || case when unidad = 'caja' then case n when 1 then ' caja' else ' cajas' end else case n when 1 then ' unidad' else ' unidades' end end
@@ -830,7 +830,7 @@ begin
     select m.quien_nombre, count(*) as n, string_agg(hora_ar(m.created_at) || ' ' || case m.tipo when 'entro' then 'sumó ' when 'salio' then 'restó ' else 'contó ' end || cosas(case m.tipo when 'conteo' then m.despues else abs(m.cantidad) end, m.unidad) || ' de ' || m.producto, '; ' order by m.id) as cuales
       from stock_movimientos m where m.created_at >= a and m.created_at < z and m.tipo in ('entro', 'salio', 'conteo')
        and not exists (select 1 from panel_usuarios u where u.id = m.quien and u.es_admin)
-       and ((m.created_at at time zone zona())::time < c.abre or (m.created_at at time zone zona())::time >= c.cierra or (extract(isodow from d) = 7 and not c.domingos))
+       and ((m.created_at at time zone public.zona())::time < c.abre or (m.created_at at time zone public.zona())::time >= c.cierra or (extract(isodow from d) = 7 and not c.domingos))
      group by m.quien, m.quien_nombre order by 2 desc
   loop
     l := l || jsonb_build_object('nivel', 'rojo', 'tipo', 'hora', 'que', r.quien_nombre || case when extract(isodow from d) = 7 and not c.domingos then ' movió stock un domingo' else ' movió stock fuera de hora' end, 'detalle', left(r.cuales, 600) || '.');
@@ -1086,7 +1086,7 @@ begin
        and (f ->> 'min' is null or abs(m.cantidad) >= (f ->> 'min')::int) and (f ->> 'max' is null or abs(m.cantidad) <= (f ->> 'max')::int)
        and (not 'sinventa' = any (solo) or (m.tipo = 'salio' and (m.motivo <> 'venta' or m.venta_id is null)))
        and (not 'foto' = any (solo) or m.foto is not null)
-       and (not 'hora' = any (solo) or (m.created_at at time zone zona())::time < c.abre or (m.created_at at time zone zona())::time >= c.cierra
+       and (not 'hora' = any (solo) or (m.created_at at time zone public.zona())::time < c.abre or (m.created_at at time zone public.zona())::time >= c.cierra
             or (extract(isodow from dia_ar(m.created_at)) = 7 and not c.domingos))
   ), y as (
     select x.*, ' ' || plano(concat_ws(' ', (x.fila).producto, x.quien_nombre, (x.fila).nota, (x.fila).unidad, x.cliente, x.contacto, x.referencia, x.de_producto, x.de_quien, x.id, x.v_id, (x.fila).corrige, abs(x.cantidad),
