@@ -27,6 +27,8 @@
   $('buscar').addEventListener('input', buscar);
   $('datos').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target.elements, b = e.target.querySelector('button'), d = { nombre: f.nombre.value.trim(), contacto: f.contacto.value.trim(), direccion: f.direccion.value.trim() };
+    const n = d.contacto.replace(/\D/g, ''), mail = /^\S+@\S+\.\S+$/.test(d.contacto);
+    if (!mail && (n.length < 8 || n.length > 15 || /^(\d)\1+$/.test(n))) { $('mal').textContent = n && n.length < 8 ? 'Ese número está incompleto. Ponelo con el código de área.' : 'Revisá ese número: no parece un teléfono.'; f.contacto.focus(); return; }
     b.disabled = true; $('mal').textContent = '';
     const { error } = await sb.rpc('pedido_crear', { codigo: String(id), items: [...van].map(([k, cantidad]) => ({ id: k, cantidad })), ...d, pedido: clave });
     b.disabled = false; if (error) { $('mal').textContent = error.code ? error.message : 'Se cortó internet. Tocá de nuevo: no se pide dos veces.'; return; }
