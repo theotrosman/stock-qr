@@ -1,0 +1,40 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  base:
+    name: La base y las cuentas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest tests.test_cuentas
+      - run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser --superuser "$USER" || true
+          createdb pruebas
+          BASE_PRUEBAS=pruebas python3 -m unittest tests.test_base
+  navegador:
+    name: La aplicación en el navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.49.1 && playwright install --with-deps chromium
+      - run: python3 -m unittest tests.test_demo
