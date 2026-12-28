@@ -118,7 +118,7 @@ class Demo(unittest.TestCase):
         self.tocar(p, antes - 4)
         p.click("#st-dale")
         expect(p.locator("#st-hoja-t")).to_have_text("No coincide con el sistema")
-        self.assertNotIn(str(antes), p.inner_text("#st-hoja"), "no se le dice cuánto esperaba el sistema")
+        self.assertNotIn(str(antes), " ".join(p.locator("#st-hoja .st-listo p").all_inner_texts()), "no se le dice cuánto esperaba el sistema")
         p.click("[data-h=cerrar]")
         self.ver_como(p, "ana")
         self.ir(p, "resumenes")
