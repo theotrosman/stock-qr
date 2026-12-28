@@ -658,7 +658,7 @@ class Control(Stock):
         for t in ("control", "resumenes", "conteos_sorpresa", "conteo_items"):
             with self.assertRaisesRegex(Error, "permission denied"):
                 como("jefa", "select * from " + t)
-        for f in ("que_no_cuadra(current_date)", "resumen_armar(current_date)", "resumenes_al_dia()", "es_jefe()", "sesion_vale()", "respaldo_nuevo('%s')" % ID["jefa"], "respaldo_tablas()", "respaldo_estado()"):
+        for f in ("que_no_cuadra(current_date)", "resumen_armar(current_date)", "resumenes_al_dia()", "sorpresa_toca()", "quien_soy()", "plano('x')"):
             with self.assertRaisesRegex(Error, "permission denied"):
                 como("jefa", "select " + f)
 

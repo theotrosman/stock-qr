@@ -9,7 +9,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -147,7 +147,14 @@ class Demo(unittest.TestCase):
     def test_los_stickers_se_leen(self):
         """El sticker como sale impreso, leído con jsQR (el lector que usa la aplicación en iPhone), también de lejos y algo fuera de foco."""
         p = self.abrir(ancho=1280)
-        p.add_script_tag(url="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")
+        for intento in range(4):
+            try:
+                p.add_script_tag(url="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")
+                break
+            except Error:
+                if intento == 3:
+                    raise
+                p.wait_for_timeout(2000)
         leer = """async ([id, tipo, estilo, w, h]) => {
             await Etiquetas._probar({ p: state.products.find(p => p.id === id) }, tipo, estilo, w, h);
             const im = await Etiquetas.imagen(), out = [];
